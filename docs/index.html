@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Admission Intake, Document Checklist &amp; Merit-List Builder · Open MSME</title>
+<meta name="description" content="A free, offline tool for schools, junior colleges, coaching centres and TVET providers: take applications in against a document checklist, build a merit list from weighted marks, allot seats in rounds with category set-asides, and print offer and confirmation letters, with every step kept in an append-only log.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Admissions <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; skilling · India and the Philippines</p>
+    <h1>Admission intake, document checklist and merit-list builder</h1>
+    <p class="lede">Admission season arrives as a pile of paper forms and WhatsApp photos. This tool takes each application in against your checklist, ranks only the complete ones by the marks and weights you choose, fills seats in rounds, and writes the offer and confirmation letters. Every step goes into a log that is only ever added to, so a disputed decision can be traced back to what was known when it was made.</p>
+    <div class="who">
+      <span class="pill">Private schools, junior colleges, coaching centres, TVET providers</span>
+      <span class="pill reg">Your own admission policy · no statutory quota built in</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>A form set up for your intake.</strong> You name the programmes and their seats, the categories you set seats aside for (a quota, a reservation, a sibling seat), the documents you ask for, the merit criteria and their weights, the tie-breakers, and any extra fields such as previous school.</p>
+    <p><strong>A checklist that means verified.</strong> Each document is <em>received</em>, <em>verified</em> against the original, or <em>not accepted</em> with a reason. An application is complete only when every required document is verified and every criterion has a mark. A photo on WhatsApp is "received"; it does not make anyone complete.</p>
+    <p><strong>A merit list worked out exactly.</strong> Marks are typed with what they are out of, so 450 of 500 and 540 of 600 are compared as shares of their own maximum. Scores are kept as exact fractions, never rounded floating point. Equal scores go through your tie-breakers in order; a tie none of them settles is placed by application number and marked so on the list.</p>
+    <p><strong>Seats in rounds.</strong> Applicants are taken in merit order. For each preference in turn they take an open seat if one is left, otherwise a seat set aside for their category, if their claim is counted. Offers already issued stand: a later round only fills seats freed by a decline, a lapse or a withdrawal.</p>
+    <p><strong>Letters and a register.</strong> Offer and confirmation letters are written from the record of the round they came from. The register lists every application with where it stands and exports as CSV; the log underneath shows every entry in order.</p>
+
+    <h2>How it avoids a wrong answer</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Received is not verified</h3><p>An unchecked copy, a rejected document or a blank mark keeps the application off the merit list, with the reason named. A blank mark is never read as zero.</p></div>
+      <div class="feat"><h3>Different boards, one scale</h3><p>Every mark is stored with its maximum and compared as a share of it. Raw marks out of 500 and 600 are never put side by side.</p></div>
+      <div class="feat"><h3>Ties shown, not hidden</h3><p>Ranking uses the exact score. Two scores that differ only in the fourth decimal are not called a tie; two that are truly equal say which rule separated them.</p></div>
+      <div class="feat"><h3>Category claims need proof</h3><p>Categories are picked from your list, never typed. A claim counts only when its certificate is verified; until then the applicant competes on open merit and the list says why.</p></div>
+      <div class="feat"><h3>One child, two forms</h3><p>The same name however typed, or the same birth date and phone, is flagged. No round can run until each pair is withdrawn or confirmed as two people (twins exist).</p></div>
+      <div class="feat"><h3>Offers are never taken back</h3><p>Each round stores the set-up and merit list it used. A later correction, a late application or a changed weight cannot rewrite an issued offer or its letter, and the tool names anyone who now ranks above an offer holder so a person decides.</p></div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>These people and numbers are invented to show the arithmetic. Start your own intake empty.</p>
+    <p>Science has 2 open seats and 1 seat set aside for a sports quota; Commerce has 2 open seats. Merit is 70 points for Class 10 board marks and 30 for an entrance test, each as marks ÷ maximum. Tie-breakers: higher entrance test, then the older applicant.</p>
+    <pre tabindex="0">applicant   board      test    score = 70×board + 30×test
+Juan        540/600    45/50   70×0.90  + 30×0.90 = 90.000
+Meera       456/500    40/50   70×0.912 + 30×0.80 = 87.840
+Ana         84/100     42/50   70×0.84  + 30×0.84 = 84.000  (born Feb 2011)
+Arjun       420/500    42/50   70×0.84  + 30×0.84 = 84.000  (born May 2011)
+Priya       380/500    30/50   70×0.76  + 30×0.60 = 71.200  sports quota, certificate verified
+Kiran       490/500    35/50   not ranked: birth certificate received, not verified
+
+Ana and Arjun tie on score and on the entrance test (both 84%), so the older, Ana, goes first.
+
+Round 1, merit order:
+  Juan   Science  open seat          (1st choice)
+  Meera  Science  open seat          (1st choice)  Science open is now full
+  Ana    Commerce open seat          (1st choice)
+  Arjun  Commerce open seat          (2nd choice; Science open full, no category)
+  Priya  Science  sports quota seat  (1st choice; open full, claim counted)
+
+Juan declines. Kiran's birth certificate is verified: 70×0.98 + 30×0.70 = 89.600.
+Round 2: the one freed Science open seat goes to Kiran. Nobody else moves.</pre>
+    <p>That is exactly what the tool printed when this case was entered through its own form in a browser.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0">git clone https://github.com/sreenivas-sadhu-prabhakara/admission-intake-document-checklist
+cd admission-intake-document-checklist
+go build -o admission-intake-document-checklist .
+./admission-intake-document-checklist -addr 127.0.0.1:8080 -data ./admission-intake-document-checklist-data.json
+# then open http://127.0.0.1:8080</pre>
+    <p>Use a new data file for each year's intake. Copy the file somewhere safe after each working day: it is the whole record.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>Applicants' names, dates of birth, phone numbers and marks, often of children. They stay in the one data file on your machine, written readable only by the account that runs the tool. No scanned document is stored: the checklist records that a paper was seen and checked, not the paper. The tool makes no network connection. Anyone who can log into that account, or who gets a copy of the file or its backups, can read it all. In India the Digital Personal Data Protection Act, 2023, and in the Philippines the Data Privacy Act of 2012 (Republic Act No. 10173), govern how you hold this data; this tool does not make you compliant with either.</p>
+
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/scholarship-test-fee-waiver-enrollment/">Scholarship-Test to Fee-Waiver &amp; Enrollment Engine</a>, when admission runs through a scholarship test and fee waivers.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/fee-installment-dropout-risk-tracker/">Fee-Installment &amp; Dropout-Risk Tracker</a>, for fees after a seat is accepted.</li>
+    </ul>
+
+    <div class="note">
+      <p><strong>What it does not do.</strong> It ships no quota percentage, cut-off, document list or weighting from any law or board: every figure is yours to enter and to check against the rules that apply to you, for example a reserved-seat rule for private schools. It does not upgrade an applicant who holds an offer to a higher preference in a later round, does not set a minimum score per programme, does not store scans, and does not send messages. The register's CSV is the tool's own layout, not a prescribed form. The letters are drafts for your letterhead.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Applicant data stays on your machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

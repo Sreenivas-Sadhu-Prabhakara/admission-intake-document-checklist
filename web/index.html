@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Admission Intake, Document Checklist &amp; Merit List · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Admissions <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where this intake is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero compact">
+    <p class="eyebrow">Education &amp; skilling · India and the Philippines</p>
+    <h1>Admission intake, document checklist and merit list</h1>
+    <p class="lede">Take applications in against your document checklist, rank complete ones by the marks and weights you set, allot seats in rounds, and print offer and confirmation letters. Every step is kept in a log that is only ever added to.</p>
+  </section>
+
+  <p class="intake-line" id="intake-line"></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="setup" aria-pressed="true">1 · Set-up</button>
+    <button type="button" data-tab="apps" aria-pressed="false">2 · Applications</button>
+    <button type="button" data-tab="check" aria-pressed="false">3 · Checklist</button>
+    <button type="button" data-tab="merit" aria-pressed="false">4 · Merit list</button>
+    <button type="button" data-tab="allot" aria-pressed="false">5 · Seats &amp; offers</button>
+    <button type="button" data-tab="letters" aria-pressed="false">6 · Letters</button>
+    <button type="button" data-tab="register" aria-pressed="false">7 · Register</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── set-up ───────── -->
+  <section class="card panel" id="panel-setup">
+    <h2>Set up this intake</h2>
+    <p class="hint">Everything here is your institution's own policy. This tool ships no quota, cut-off, document list or weighting from any law or board: check yours against the rules that apply to you before you rely on a merit list.</p>
+    <div class="row2">
+      <div class="field"><label for="c-inst">Institution name</label><input type="text" id="c-inst" placeholder="e.g. your school's name as it appears on letters"></div>
+      <div class="field"><label for="c-intake">Intake <span class="hint">the year and class or course</span></label><input type="text" id="c-intake" placeholder="e.g. 2027–28 Class 11"></div>
+    </div>
+
+    <h3 class="sub">Programmes and seats</h3>
+    <p class="hint">A class, stream, course or batch. Open seats go on merit to anyone; seats set aside for a category go only to applicants counted in it.</p>
+    <div id="c-programmes"></div>
+    <button class="btn ghost small" type="button" id="add-programme">Add a programme</button>
+
+    <h3 class="sub">Categories with seats set aside</h3>
+    <p class="hint">A quota, reservation, sibling or staff-ward seat: whatever your policy names. If a category needs a certificate, a claim counts only once that document is marked verified.</p>
+    <div id="c-categories"></div>
+    <button class="btn ghost small" type="button" id="add-category">Add a category</button>
+
+    <h3 class="sub">Document checklist</h3>
+    <p class="hint">An application is complete only when every required document is marked <strong>verified</strong>. Received is not enough.</p>
+    <div id="c-documents"></div>
+    <button class="btn ghost small" type="button" id="add-document">Add a document</button>
+
+    <h3 class="sub">Merit criteria</h3>
+    <p class="hint">Each criterion is worth its weight in points at full marks. Marks are entered with what they are out of, so 450 of 500 and 540 of 600 are compared as 90% and 90%, never as 450 and 540.</p>
+    <div id="c-criteria"></div>
+    <button class="btn ghost small" type="button" id="add-criterion">Add a criterion</button>
+
+    <h3 class="sub">Tie-breakers, in order</h3>
+    <p class="hint">Used only when two scores are exactly equal. A tie none of these settles is placed by application number and marked on the merit list.</p>
+    <div id="c-ties"></div>
+    <button class="btn ghost small" type="button" id="add-tie">Add a tie-breaker</button>
+
+    <h3 class="sub">Extra form fields</h3>
+    <p class="hint">Anything else your form asks, such as previous school. One per line.</p>
+    <div class="field"><label for="c-extra">Field names</label><textarea id="c-extra" rows="3" placeholder="Previous school"></textarea></div>
+
+    <div class="field"><label for="c-note">Note printed on every offer letter <span class="hint">fees, reporting date, what to bring</span></label><textarea id="c-note" rows="3"></textarea></div>
+
+    <div id="impact" hidden></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="save-config">Save set-up</button></div>
+  </section>
+
+  <!-- ───────── applications ───────── -->
+  <section class="card panel" id="panel-apps" hidden>
+    <h2>Applications</h2>
+    <div class="field">
+      <label for="pick-app">Open an application</label>
+      <select id="pick-app"></select>
+    </div>
+
+    <form id="app-form" autocomplete="off">
+      <h3 class="sub" id="app-form-title">New application</h3>
+      <div class="row2">
+        <div class="field"><label for="f-name">Applicant's full name</label><input type="text" id="f-name" required></div>
+        <div class="field"><label for="f-dob">Date of birth</label><div class="inp"><input type="date" id="f-dob"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="f-guardian">Parent or guardian</label><input type="text" id="f-guardian"></div>
+        <div class="field"><label for="f-phone">Phone</label><input type="text" id="f-phone" inputmode="tel"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="f-email">Email</label><input type="text" id="f-email" inputmode="email"></div>
+        <div class="field"><label for="f-category">Category claimed</label><select id="f-category"></select></div>
+      </div>
+      <fieldset class="prefs"><legend>Programmes applied for, first choice first</legend><div id="f-prefs"></div></fieldset>
+      <div class="row2">
+        <div class="field"><label for="f-received">Received on <span class="hint">blank = the day you save it</span></label><div class="inp"><input type="date" id="f-received"></div></div>
+        <div class="field"><label for="f-via">Came in by</label><select id="f-via"></select></div>
+      </div>
+      <div id="f-extra"></div>
+      <div class="field" id="f-reason-field" hidden><label for="f-reason">Why is this being corrected? <span class="hint">kept in the register</span></label><input type="text" id="f-reason"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="f-save">Take in application</button>
+        <button class="btn ghost" type="button" id="f-new">Start a new one</button>
+      </div>
+    </form>
+
+    <div id="app-detail" hidden>
+      <h3 class="sub">Documents</h3>
+      <div id="d-docs"></div>
+      <h3 class="sub">Marks</h3>
+      <div id="d-marks"></div>
+      <h3 class="sub">Withdraw</h3>
+      <div class="row-inline">
+        <div class="field grow"><label for="w-note">Reason</label><input type="text" id="w-note" placeholder="e.g. joined another school; duplicate of A-0004"></div>
+        <button class="btn ghost danger" type="button" id="w-go">Withdraw application</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── checklist ───────── -->
+  <section class="card panel" id="panel-check" hidden>
+    <h2>Who is complete, and what is missing</h2>
+    <div class="counts" id="check-counts"></div>
+    <div id="dups"></div>
+    <div id="check-list"></div>
+  </section>
+
+  <!-- ───────── merit ───────── -->
+  <section class="card panel" id="panel-merit" hidden>
+    <h2>Merit list, as the log stands now</h2>
+    <p class="hint" id="merit-basis"></p>
+    <div id="merit-problems"></div>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="merit-table">
+        <thead><tr><th>Rank</th><th>Application</th><th>Name</th><th class="num">Score</th><th>Category counted</th><th>How placed</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="merit-empty" hidden></p>
+    <h3 class="sub">Not on the merit list</h3>
+    <div id="not-ranked"></div>
+  </section>
+
+  <!-- ───────── allotment ───────── -->
+  <section class="card panel" id="panel-allot" hidden>
+    <h2>Seats and offers</h2>
+    <p class="hint">How seats are given: applicants are taken in merit order; for each preference in turn they take an open seat if one is left, otherwise a seat set aside for their category. A category applicant high enough on merit therefore takes an open seat and leaves the set-aside seat for the next. Offers already issued stand: a later round never moves or takes back an offer, and nobody holding an offer is upgraded to a higher preference. Check this against your own admission policy.</p>
+
+    <h3 class="sub">Offers waiting for an answer</h3>
+    <div id="open-offers"></div>
+
+    <h3 class="sub">Next round</h3>
+    <div class="row-inline">
+      <div class="field"><label for="r-by">Offers must be answered by</label><div class="inp"><input type="date" id="r-by"></div></div>
+      <button class="btn ghost" type="button" id="r-preview">Preview the round</button>
+    </div>
+    <div id="round-preview"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="r-run" disabled>Run this round and issue the offers</button></div>
+
+    <h3 class="sub">Rounds already run</h3>
+    <div id="rounds-done"></div>
+  </section>
+
+  <!-- ───────── letters ───────── -->
+  <section class="card panel" id="panel-letters" hidden>
+    <h2>Offer and confirmation letters</h2>
+    <div class="row2">
+      <div class="field"><label for="l-app">Application</label><select id="l-app"></select></div>
+      <div class="field"><label for="l-kind">Letter</label>
+        <select id="l-kind"><option value="offer">Offer of admission</option><option value="confirmation">Confirmation of admission</option></select></div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="l-show">Show the letter</button><button class="btn ghost" type="button" id="l-print" disabled>Print it</button></div>
+    <article class="letter" id="letter" hidden></article>
+    <p class="note">A letter is written from the record of the round it came from, so it says what was decided then even if marks, weights or seats have changed since. It is a draft for your letterhead: read it before you sign it.</p>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Admissions register</h2>
+    <div class="btnrow"><a class="btn ghost" href="api/register.csv">Download the register (CSV)</a></div>
+    <p class="hint">The CSV is this tool's own working layout, one row per application with where it stands now. It is not a form prescribed by any board or department.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="reg-table">
+        <thead><tr><th>Application</th><th>Name</th><th>Received</th><th>Complete</th><th>Offer</th><th>Answer</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 class="sub">Everything recorded, in order</h3>
+    <p class="hint">Nothing here can be edited or deleted. A correction is a new line and says which line it replaces. "Recorded" is when the tool wrote it; dates inside a line are the ones you gave.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="log-table">
+        <thead><tr><th class="num">#</th><th>Recorded</th><th>Application</th><th>What</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Applicant data stays in one file on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

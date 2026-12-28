@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/sreenivas-sadhu-prabhakara/admission-intake-document-checklist/internal/admit"
@@ -46,6 +47,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Frame-Options", "DENY")
+	// Another site open in the same browser can post a text/plain form to this
+	// address without asking; a JSON content type makes the browser ask first, and this server never says yes.
+	if r.Method != http.MethodGet && r.Method != http.MethodHead && !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		writeError(w, http.StatusUnsupportedMediaType, errors.New("send changes as application/json from this tool's own page"))
+		return
+	}
 	s.mux.ServeHTTP(w, r)
 }
 

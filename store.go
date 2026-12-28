@@ -54,6 +54,9 @@ func OpenStore(path string) (*Store, error) {
 		if e.Seq != i+1 {
 			return nil, fmt.Errorf("the data file %s is damaged: entry %d is numbered %d, so entries are missing or out of order", absolute, i+1, e.Seq)
 		}
+		if e.Kind == admit.KindMarks && (e.OutOf <= 0 || e.Obtained < 0 || e.Obtained > e.OutOf) {
+			return nil, fmt.Errorf("the data file %s is damaged: entry %d has a mark of %s out of %s, which the tool never records", absolute, e.Seq, e.Obtained, e.OutOf)
+		}
 	}
 	s.ledger = loaded
 	return s, nil

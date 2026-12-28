@@ -40,7 +40,11 @@ func (h *harness) do(method, path string, body any, want int) map[string]any {
 		_ = json.NewEncoder(&buf).Encode(body)
 	}
 	rec := httptest.NewRecorder()
-	h.srv.ServeHTTP(rec, httptest.NewRequest(method, path, &buf))
+	req := httptest.NewRequest(method, path, &buf)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	h.srv.ServeHTTP(rec, req)
 	if rec.Code != want {
 		h.t.Fatalf("%s %s: status %d, want %d: %s", method, path, rec.Code, want, rec.Body.String())
 	}
@@ -154,6 +158,7 @@ func TestDamagedFilesAreRefused(t *testing.T) {
 		"cut.json":     `{"events":[{"seq":1,"kind":"config"`,
 		"foreign.json": `{"permits":[]}`,
 		"gap.json":     `{"events":[{"seq":1,"kind":"withdraw"},{"seq":3,"kind":"withdraw"}]}`,
+		"zero.json":    `{"events":[{"seq":1,"kind":"marks","app":"A-0001","criterion":"k1","obtained":0,"outOf":0}]}`,
 	} {
 		path := filepath.Join(dir, name)
 		_ = os.WriteFile(path, []byte(body), 0o600)
@@ -182,5 +187,25 @@ func TestPageIsServed(t *testing.T) {
 	h := newHarness(t)
 	if !strings.Contains(h.text("/"), "Open MSME") {
 		t.Fatal("the interface is not served")
+	}
+}
+
+// Review: another site open in the same browser could post a text/plain body
+// here (no preflight) and withdraw applicants or run a round.
+func TestCrossSiteFormPostIsRefused(t *testing.T) {
+	h := newHarness(t)
+	h.do("PUT", "/api/config", setup, 200)
+	before, _ := os.ReadFile(h.path)
+	for _, path := range []string{"/api/event", "/api/rounds"} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest("POST", path, strings.NewReader(`{"kind":"register","details":{"name":"X","preferences":["p1"]}}`))
+		req.Header.Set("Content-Type", "text/plain")
+		h.srv.ServeHTTP(rec, req)
+		if rec.Code != 415 {
+			t.Fatalf("%s: a text/plain post got %d", path, rec.Code)
+		}
+	}
+	if after, _ := os.ReadFile(h.path); !bytes.Equal(before, after) {
+		t.Fatal("a cross-site post changed the data file")
 	}
 }

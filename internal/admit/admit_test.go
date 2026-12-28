@@ -2,6 +2,7 @@ package admit
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -489,5 +490,77 @@ func TestConvertedSeatStaysCountedAgainstItsCategoryInLaterRounds(t *testing.T) 
 	r3, err := l.RunRound("2027-04-10", t0)
 	if err != nil || len(r3.Offers) != 1 || r3.Offers[0].App != late || r3.Offers[0].Pool != "c1" {
 		t.Fatalf("round 3 should give the freed set-aside seat to the category applicant: %+v %v", r3.Offers, err)
+	}
+}
+
+// Review: a category applicant who moves to a converted seat frees their own
+// set-aside seat one at a time, so the conversion has to run until nothing
+// changes. With a bound of one pass per pool it stopped early and left a seat
+// vacant ("nobody wants it") while an open-merit applicant waited for it.
+func TestConvertingSeatsRunsUntilNothingChanges(t *testing.T) {
+	l := &Ledger{}
+	cfg := Config{Institution: "T", Intake: "I",
+		Programmes: []Programme{{Name: "Science", OpenSeats: 1, CategorySeats: map[string]int{"c1": 2, "c2": 2}, UnfilledToOpen: true}},
+		Categories: []Category{{ID: "c1", Name: "Sports quota"}, {ID: "c2", Name: "Staff ward"}},
+		Documents:  []Document{{ID: "d1", Name: "Birth certificate", Required: true}},
+		Criteria:   []Criterion{{ID: "k1", Name: "Class 10", Weight: 100}}}
+	must(t, l, Event{Kind: KindConfig, Config: &cfg})
+	var apps []string
+	for i, cat := range []string{"c2", "c2", "c1", "c1", "", ""} {
+		e := must(t, l, Event{Kind: KindRegister, Details: &Details{Name: fmt.Sprintf("Applicant %c", 'A'+i), Category: cat, Preferences: []string{"p1"}, ReceivedOn: "2027-03-01"}})
+		must(t, l, Event{Kind: KindDocument, App: e.App, Doc: "d1", Status: DocVerified})
+		must(t, l, Event{Kind: KindMarks, App: e.App, Criterion: "k1", Obtained: Hundredths(9000 - i*1000), OutOf: 10000})
+		apps = append(apps, e.App)
+	}
+	r := PlanRound(l.Replay(), "2027-04-10", "2027-04-01")
+	got := map[string]bool{}
+	for _, o := range r.Offers {
+		got[o.App] = true
+	}
+	if len(r.Offers) != 5 || !got[apps[4]] || got[apps[5]] {
+		t.Fatalf("5 seats and 6 applicants: the top 5 should be offered, got %+v", r.Offers)
+	}
+	for _, s := range r.Seats {
+		if s.Vacant != 0 {
+			t.Fatalf("a seat is left vacant while %s waits for it: %+v", apps[5], s)
+		}
+	}
+}
+
+// Review: a set-aside seat stays with its holder when the certificate behind
+// the claim is later rejected, but the round must say so.
+func TestCategorySeatHolderWhoseClaimLapsesIsWarned(t *testing.T) {
+	l := fixture(t, 1, 1, false)
+	apply(t, l, "Open One", "", 9000, 10000)
+	s := apply(t, l, "Sporty", "c1", 5000, 10000)
+	if _, err := l.RunRound("2027-04-10", t0); err != nil {
+		t.Fatal(err)
+	}
+	must(t, l, Event{Kind: KindDocument, App: s, Doc: "d2", Status: DocRejected, Note: "certificate not genuine"})
+	r := PlanRound(l.Replay(), "2027-04-12", "2027-04-02")
+	if !strings.Contains(strings.Join(r.Warnings, "|"), s+" holds Science (Sports quota) from round 1, a seat set aside for that category, but the claim is no longer counted") {
+		t.Fatalf("no warning for a set-aside seat held on a claim no longer counted: %v", r.Warnings)
+	}
+}
+
+// Review: two programmes posted with one ID shared their seats (a crafted API call).
+func TestConfigRefusesRepeatedIDs(t *testing.T) {
+	c := Config{Programmes: []Programme{{ID: "p1", Name: "Science", OpenSeats: 2}, {ID: "p1", Name: "Commerce", OpenSeats: 40}}}
+	c.Clean()
+	if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "used twice") {
+		t.Fatalf("two programmes with one ID accepted: %v", err)
+	}
+}
+
+// Review: vowel signs in Indian scripts are marks, not letters; dropping them
+// made different names (कमल, कमला) look like one name typed two ways.
+func TestNamesInIndianScriptsKeepTheirVowelSigns(t *testing.T) {
+	for _, pair := range [][2]string{{"कमल", "कमला"}, {"राम", "रम"}, {"கமல", "கமலா"}} {
+		if Same(pair[0], pair[1]) {
+			t.Errorf("%s and %s are different names, matched as one", pair[0], pair[1])
+		}
+	}
+	if !Same("कमला  राव", "राव, कमला") {
+		t.Error("the same Devanagari name typed in another order is not matched")
 	}
 }

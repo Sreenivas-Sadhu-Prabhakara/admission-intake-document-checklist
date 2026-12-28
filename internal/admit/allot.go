@@ -115,7 +115,17 @@ func PlanRound(s *State, respondBy Date, today Date) Round {
 	converted := map[pool]int{}
 	var offers []Offer
 	var left map[pool]int
-	for pass := 0; pass <= len(c.Programmes)*len(c.Categories)+1; pass++ {
+	// Each pass that changes anything converts at least one more seat, and no more
+	// seats can be converted than are set aside, so this many passes always ends on
+	// a pass that changes nothing. (A category applicant who moves to a converted
+	// seat frees their own set-aside seat one at a time, so a bound per pool is too small.)
+	setAside := 0
+	for _, p := range c.Programmes {
+		for _, n := range p.CategorySeats {
+			setAside += n
+		}
+	}
+	for pass := 0; pass <= setAside+1; pass++ {
 		offers, left = assign(c, candidates, held, converted)
 		changed := false
 		for _, p := range c.Programmes {
@@ -298,6 +308,9 @@ func holderWarnings(s *State, merit *Merit, candidates []*MeritRow, offers []Off
 		}
 		if now := merit.Rows[i].Score; now != h.Score {
 			out = append(out, fmt.Sprintf("%s was offered %s on a score of %s; the score is now %s", a.App, where, h.Score, now))
+		}
+		if h.Pool != "" && merit.Rows[i].Counted != h.Pool {
+			out = append(out, fmt.Sprintf("%s holds %s from round %d, a seat set aside for that category, but the claim is no longer counted (%s). Issued offers are never taken back by this tool: decide this by hand", a.App, where, h.Round, merit.Rows[i].CategoryNote))
 		}
 		var above []string
 		for _, x := range candidates {

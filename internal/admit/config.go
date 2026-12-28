@@ -102,7 +102,8 @@ func Same(a, b string) bool {
 
 func words(name string) []string {
 	return strings.FieldsFunc(strings.ToLower(name), func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+		// vowel signs (Devanagari, Tamil, ...) are marks, not letters: dropping them made "कमल" and "कमला" one name
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !unicode.IsMark(r)
 	})
 }
 
@@ -331,6 +332,13 @@ func (c *Config) Validate() error {
 	}
 	unique("criterion", names)
 	unique("extra field", c.ExtraFields)
+	seenID := map[string]bool{}
+	for _, id := range c.ids() {
+		if id != "" && seenID[id] {
+			add("the ID %q is used twice: each programme, category, document and criterion needs its own", id)
+		}
+		seenID[id] = true
+	}
 
 	for _, p := range c.Programmes {
 		if p.OpenSeats < 0 || p.OpenSeats > MaxSeats {

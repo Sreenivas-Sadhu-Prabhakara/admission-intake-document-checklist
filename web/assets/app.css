@@ -116,3 +116,10 @@ table.stack td .chip { margin: 2px 0; }
   body.printing-letter .letter { border: none; padding: 0; color: #000; background: #fff; }
   .tabs, .flash, .intake-line { display: none; }
 }
+
+/* Small amber and green text on a tinted chip falls under AA in light mode; dark mode's hues are already light. */
+:root { --warn-text: color-mix(in srgb, var(--warn) 78%, black); --ok-text: color-mix(in srgb, var(--ok) 78%, black); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn-text: var(--warn); --ok-text: var(--ok); } }
+:root[data-theme="dark"] { --warn-text: var(--warn); --ok-text: var(--ok); }
+.chip.amber { color: var(--warn-text); }
+.chip.green { color: var(--ok-text); }
